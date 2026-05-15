@@ -1,0 +1,18 @@
+server:
+  port: 18082
+
+spring:
+  application:
+    name: rag-file
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

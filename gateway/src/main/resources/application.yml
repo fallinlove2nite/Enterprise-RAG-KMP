@@ -1,0 +1,49 @@
+server:
+  port: 18080
+
+spring:
+  application:
+    name: rag-gateway
+  profiles:
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  cloud:
+    gateway:
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+            exposedHeaders: "X-Trace-Id"
+      default-filters:
+        - AddResponseHeader=X-Gateway,rag-gateway
+      routes:
+        - id: rag-system
+          uri: ${SYSTEM_SERVICE_URI:http://localhost:18081}
+          predicates:
+            - Path=/api/system/**,/v3/api-docs/**,/swagger-ui/**,/swagger-ui.html
+          filters:
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: ${GATEWAY_RL_REPLENISH_RATE:20}
+                redis-rate-limiter.burstCapacity: ${GATEWAY_RL_BURST_CAPACITY:40}
+                key-resolver: "#{@ipKeyResolver}"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+rag:
+  jwt:
+    secret: ${RAG_JWT_SECRET_BASE64:MDEyMzQ1Njc4OUFCQ0RFRjAxMjM0NTY3ODlBQkNERUY=}
+    issuer: enterprise-rag-platform
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

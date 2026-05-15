@@ -1,0 +1,7 @@
+FROM rabbitmq:3.13-management
+
+ARG DELAYED_MESSAGE_PLUGIN_VERSION=3.13.0
+
+ADD https://github.com/rabbitmq/rabbitmq-delayed-message-exchange/releases/download/v${DELAYED_MESSAGE_PLUGIN_VERSION}/rabbitmq_delayed_message_exchange-${DELAYED_MESSAGE_PLUGIN_VERSION}.ez /plugins/
+
+RUN rabbitmq-plugins enable --offline rabbitmq_delayed_message_exchange
